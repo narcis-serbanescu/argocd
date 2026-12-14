@@ -1,0 +1,20 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: demo-web
+  namespace: argocd
+spec:
+  project: default
+  source:
+    repoURL: https://github.com/narcis-serbanescu/argocd.git
+    targetRevision: main
+    path: app
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: nginx2argocd
+  syncPolicy:
+    automated:
+      prune: true        # remove resources that are deleted from Git
+      selfHeal: true     # undo manual changes in the cluster
+    syncOptions:
+      - CreateNamespace=true   # create the "demo" namespace automatically
