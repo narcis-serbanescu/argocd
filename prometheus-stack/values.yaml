@@ -1,0 +1,99 @@
+# Shorter resource names (optional, but makes kubectl output much more readable)
+fullnameOverride: kps
+
+# ------------------------------------------------------------------
+# Grafana
+# ------------------------------------------------------------------
+grafana:
+  enabled: true
+  image:
+    tag: "12.4.15"            # match your current Grafana version (optional)
+
+  admin:
+    existingSecret: grafana-admin
+    userKey: admin-user
+    passwordKey: admin-password
+
+  persistence:
+    enabled: true
+    size: 10Gi
+    # storageClassName: <your-storageclass>   # only if there's no default
+
+  ingress:
+    enabled: true
+    ingressClassName: nginx                  # adjust to your ingress controller
+    hosts:
+      - grafana.example.com
+    tls:
+      - secretName: grafana-tls
+        hosts:
+          - grafana.example.com
+
+  # Load dashboards from ConfigMaps labeled grafana_dashboard: "1" in any namespace
+  sidecar:
+    dashboards:
+      enabled: true
+      label: grafana_dashboard
+      labelValue: "1"
+      searchNamespace: ALL
+      folderAnnotation: grafana_folder       # lets ConfigMaps choose a folder
+      provider:
+        foldersFromFilesStructure: true
+
+# ------------------------------------------------------------------
+# Prometheus
+# ------------------------------------------------------------------
+prometheus:
+  prometheusSpec:
+    retention: 15d
+    retentionSize: 45GB
+
+    # Important: discover ServiceMonitors/PodMonitors/rules from ALL releases,
+    # not only those labeled with this Helm release
+    serviceMonitorSelectorNilUsesHelmValues: false
+    podMonitorSelectorNilUsesHelmValues: false
+    ruleSelectorNilUsesHelmValues: false
+    probeSelectorNilUsesHelmValues: false
+
+    storageSpec:
+      volumeClaimTemplate:
+        spec:
+          accessModes: ["ReadWriteOnce"]
+          resources:
+            requests:
+              storage: 50Gi
+          # storageClassName: <your-storageclass>
+
+    resources:
+      requests:
+        cpu: 500m
+        memory: 2Gi
+      limits:
+        memory: 4Gi
+
+# ------------------------------------------------------------------
+# Alertmanager
+# ------------------------------------------------------------------
+alertmanager:
+  alertmanagerSpec:
+    storage:
+      volumeClaimTemplate:
+        spec:
+          accessModes: ["ReadWriteOnce"]
+          resources:
+            requests:
+              storage: 5Gi
+
+# ------------------------------------------------------------------
+# Control-plane scraping
+# Disable these on managed clusters (EKS/AKS/GKE/OpenShift) where you
+# cannot reach the control plane. Otherwise targets show as DOWN.
+# ------------------------------------------------------------------
+# kubeControllerManager:
+#   enabled: false
+# kubeScheduler:
+#   enabled: false
+# kubeEtcd:
+#   enabled: false
+# kubeProxy:
+#   enabled: false
