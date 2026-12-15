@@ -8,7 +8,7 @@ spec:
   source:
     repoURL: https://github.com/narcis-serbanescu/argocd.git
     targetRevision: main
-    path: app
+    path: nginx
   destination:
     server: https://kubernetes.default.svc
     namespace: nginx2argocd
