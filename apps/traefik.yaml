@@ -1,0 +1,62 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: traefik
+  namespace: argocd
+spec:
+  project: default
+  source:
+    repoURL: https://traefik.github.io/charts
+    chart: traefik
+    targetRevision: 43.3.0              # from Step 1
+    helm:
+      releaseName: traefik
+      valuesObject:
+        # One Traefik pod per node, so every node answers on 80/443
+        deployment:
+          kind: DaemonSet
+
+        # Entry points: Traefik listens on 8000/8443 inside the container,
+        # and hostPort maps them to 80/443 on the node
+        ports:
+          web:
+            port: 8000
+            hostPort: 80
+            exposedPort: 80
+          websecure:
+            port: 8443
+            hostPort: 443
+            exposedPort: 443
+
+        # Avoid a LoadBalancer Service stuck in <pending> on bare metal / VMs
+        service:
+          type: NodePort
+
+        # IngressClass "traefik", used by your Grafana Ingress
+        ingressClass:
+          enabled: true
+          isDefaultClass: true
+
+        # Watch standard Kubernetes Ingress resources
+        providers:
+          kubernetesIngress:
+            enabled: true
+          kubernetesCRD:
+            enabled: true               # also allows Traefik IngressRoute resources
+
+        # Logging, helpful while setting up
+        logs:
+          general:
+            level: INFO
+          access:
+            enabled: true
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: traefik
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true
+    syncOptions:
+      - CreateNamespace=true
+      - ServerSideApply=true            # Traefik CRDs are large, same reason as kube-prometheus-stack
