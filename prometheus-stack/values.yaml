@@ -23,11 +23,11 @@ grafana:
     enabled: true
     ingressClassName: nginx                  # adjust to your ingress controller
     hosts:
-      - grafana.example.com
+      - rh99arm # grafana.example.com
     tls:
       - secretName: grafana-tls
         hosts:
-          - grafana.example.com
+          - rh99arm # grafana.example.com
 
   # Load dashboards from ConfigMaps labeled grafana_dashboard: "1" in any namespace
   sidecar:
