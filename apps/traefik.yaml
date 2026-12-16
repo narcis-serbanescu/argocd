@@ -29,8 +29,8 @@ spec:
             exposedPort: 443
 
         # Avoid a LoadBalancer Service stuck in <pending> on bare metal / VMs
-        service:
-          type: NodePort
+        # service:
+        #   type: NodePort
 
         # IngressClass "traefik", used by your Grafana Ingress
         ingressClass:
@@ -45,11 +45,11 @@ spec:
             enabled: true               # also allows Traefik IngressRoute resources
 
         # Logging, helpful while setting up
-        logs:
-          general:
-            level: INFO
-          access:
-            enabled: true
+        # logs:
+        #  general:
+        #    level: INFO
+        #  access:
+        #    enabled: true
   destination:
     server: https://kubernetes.default.svc
     namespace: traefik
