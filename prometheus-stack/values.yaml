@@ -24,11 +24,11 @@ grafana:
     ingressClassName: traefik # nginx                  # adjust to your ingress controller
     hosts:
       - rh99arm # grafana.example.com
-      path: /
-    tls:
-      - secretName: grafana-tls
-        hosts:
-          - rh99arm # grafana.example.com
+    path: /
+    # tls:
+    #   - secretName: grafana-tls
+    #     hosts:
+    #       - rh99arm # grafana.example.com
   grafana.ini:
     server:
       root_url: http://rh99arm/
