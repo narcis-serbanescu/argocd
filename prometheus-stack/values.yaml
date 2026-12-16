@@ -28,10 +28,10 @@ grafana:
     # tls:
     #   - secretName: grafana-tls
     #     hosts:
-    #       - rh99arm # grafana.example.com
+    #       - grafana.rh99arm # grafana.example.com
   grafana.ini:
     server:
-      root_url: http://rh99arm/
+      root_url: http://grafana.rh99arm/
 
   # Load dashboards from ConfigMaps labeled grafana_dashboard: "1" in any namespace
   sidecar:
@@ -48,7 +48,16 @@ grafana:
 # Prometheus
 # ------------------------------------------------------------------
 prometheus:
+  ingress:
+    enabled: true
+    ingressClassName: traefik
+    hosts:
+      - prometheus.rh99arm
+    paths:
+      - /
+    pathType: Prefix
   prometheusSpec:
+    externalUrl: http://prometheus.rh99arm/
     retention: 15d
     retentionSize: 45GB
 
